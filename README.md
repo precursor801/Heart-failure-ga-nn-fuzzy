@@ -39,7 +39,9 @@ Data split -> preprocessing -> GA-trained 6-4-1 NN (risk 0-1) -> fuzzy system ->
 
 - Topology: 6 inputs -> 4 hidden neurons (sigmoid) -> 1 output (sigmoid)
 - 33 parameters: `W1` 6x4 (24), `b1` (4), `W2` 4x1 (4), `b2` (1)
-- Weight layout (row-major): genes 1-24 -> `W1`, 25-28 -> `b1`, 29-32 -> `W2`, 33 -> `b2`
+- Weight layout (row-major / input-major): genes 1-24 -> `W1.reshape(6, 4)` (row = input feature, col = hidden neuron), 25-28 -> `b1`, 29-32 -> `W2.reshape(4, 1)`, 33 -> `b2`.
+  - Note on Solution Design Table 10: Table 10 lists example weights grouped by hidden neuron (`h1`..`h4`), which are the **columns** of `W1` (i.e. `W1 = np.array([h1_w, h2_w, h3_w, h4_w]).T`, then `W1.ravel()`).
+  - To prevent encoding mismatches, `ga_trainer.py` should import and call `nn_model.predict_risk` directly instead of reimplementing the forward pass.
 
 ### Genetic algorithm
 
@@ -61,7 +63,9 @@ Data split -> preprocessing -> GA-trained 6-4-1 NN (risk 0-1) -> fuzzy system ->
 ```
 data_prep.py        Split verification, train-only imputation/scaling, locked seeds (Leader)
 main.py             Pipeline entry point, logistic baselines, random-weight NN,
-                    full-pipeline integration and result exports (Leader)
+                    full-pipeline integration (standard + weighted GA) and exports (Leader)
+test_pipeline.py    Automated checks for data prep, hand-check math, and Stage 4 contracts
+requirements.txt    Python package dependencies
 results/            Saved outputs used by all members for tables and charts
   data_summary.json
   leader_results.json
@@ -91,7 +95,11 @@ Every member must use these seeds and the shared files in `results/`; do not re-
 
 ## Running
 
-Requires Python 3 with `numpy`, `pandas`, `scikit-learn`, `matplotlib` (and `openpyxl` only to read the reference `.xlsx`).
+Install dependencies with:
+
+```bash
+pip install -r requirements.txt
+```
 
 ```bash
 # Data verification/summary only
@@ -100,11 +108,17 @@ python data_prep.py
 # Leader stage: data prep + logistic baselines + random-weight NN
 python main.py --mode leader
 
-# Full integrated pipeline once teammate modules exist (5 seeds)
+# Full integrated pipeline once teammate modules exist (5 seeds, standard + weighted GA)
 python main.py --mode full
 
-# Quick single-seed integration check
+# Quick single-seed integration check (full pipeline only)
 python main.py --mode full --quick
+
+# Run only weighted GA with a custom death-error weight
+python main.py --mode full --variant weighted --death-weight 6.4
+
+# Run leader unit & mock-integration tests
+python -m unittest test_pipeline.py -v
 ```
 
 `python main.py` with no flags runs the leader stage and also runs the full pipeline automatically if all four teammate modules are present.
@@ -113,23 +127,35 @@ python main.py --mode full --quick
 
 ```python
 # nn_model.py
-predict_risk(X, weights) -> np.ndarray  # shape (n,), risk in [0, 1]
+predict_risk(X, weights) -> np.ndarray  # shape (n,), finite risk in [0, 1]
 
 # ga_trainer.py
-train_ga(X_train, y_train, seed=...) -> {
+# death_weight=1.0 is standard MSE; main.py also runs a weighted variant
+# using balanced train ratio n_survivors / n_deaths (~6.4016) by default.
+train_ga(X_train, y_train, seed=..., death_weight=1.0) -> {
     "best_weights": array-like (33,),
-    "bsf_history": array-like,
-    "acp_history": array-like,
+    "bsf_history": array-like (200,),
+    "acp_history": array-like (200,),
 }
 
 # fuzzy_system.py
-advise(risk, ef, creatinine) -> (score, label)
+# Canonical labels: "Continue", "Observe", "Discuss"
+# (Full phrases from Solution Design Section 6 are also normalized by main.py.)
+advise(risk, ef, creatinine) -> (score, label)  # score in [0, 100]
 
 # evaluation.py
+# Must return a dict containing all 7 keys below:
+#   "accuracy", "death_recall", "precision", "f1",
+#   "balanced_accuracy", "roc_auc", "pr_auc"
 evaluate(y_true, y_pred, y_prob=...) -> dict
 ```
 
-If a teammate's final function names/signatures differ, the leader adapts the calls in `main.py`.
+Shared conventions across `main.py` and `evaluation.py`:
+
+- Multi-seed `mean ± std` uses **sample standard deviation (`ddof=1`)** across the 5 locked seeds (`0.0` for single-seed `--quick` runs).
+- `results/full_predictions.csv` includes `variant, seed, ID, outcome, EF, Creatinine, risk, predicted, advice_score, advice_label` so Member 4 and Member 5 can plot advice distributions and compare standard vs. weighted GA directly from `results/` without re-running GA.
+- `results/full_results.json` always reports all three advice tiers in clinical order (`Continue`, `Observe`, `Discuss`), including zero-count tiers.
+- If a teammate's final function names/signatures differ, the leader adapts the calls in `main.py`.
 
 ## Current Results
 
@@ -152,13 +178,15 @@ Saved outputs: `results/data_summary.json`, `results/leader_results.json`, `resu
 
 ## Hand-Check Reference
 
-Patient ID `182755` (actual outcome = 1, died):
+Patient ID `182755` (actual outcome = 1, died; located in the **training** split):
 
 - Raw: age 78, EF 55%, creatinine 1.30 mg/dL, urea nitrogen 32.73, anion gap 12.55, blood calcium 8.32
-- Example weights from the solution design give NN risk `0.587` (>= 0.5 -> predicted death)
-- Fuzzy inputs: risk 0.587, EF 55, creatinine 1.30 -> advice score `64.0` -> Observe and reassess later
+- Example weights from Solution Design Table 10:
+  - Using full-dataset scaling ranges (as shown for illustration in Table 9): NN risk = `0.5867` (`0.587` rounded, >= 0.5 -> predicted death)
+  - Using training-split scaling bounds (`data_prep.scale_patient(182755)`): NN risk = `0.5855` (small difference because training-split `Anion gap` min is `6.8889` vs. full-dataset min `6.6364`)
+- Fuzzy inputs: risk 0.587, EF 55, creatinine 1.30 -> advice score `64.0` -> `Observe` (`Observe and reassess later`)
 
-Note: the design document's Table 9 shows scaling with full-dataset ranges for illustration; the implemented pipeline uses training-split bounds as specified.
+Test-split reference patient: Patient ID `191838` (actual outcome = 1, died; located in the **test** split and used in `Data/Heart_Failure_6_Features.xlsx`'s `Hand check` sheet, example-weight risk = `0.650`). Both `182755` and `191838` are logged under `hand_check` in `results/full_results.json`.
 
 ## Group Members
 
