@@ -1,0 +1,62 @@
+{
+  "split": {
+    "train_rows": 940,
+    "test_rows": 236,
+    "train_deaths": 127,
+    "test_deaths": 32,
+    "train_death_rate": 0.135106,
+    "test_death_rate": 0.135593,
+    "overall_death_rate": 0.135204,
+    "missing_train": {},
+    "missing_test": {
+      "Blood calcium": 1
+    },
+    "seeds": [
+      42,
+      123,
+      456,
+      789,
+      2024
+    ],
+    "features": [
+      "age",
+      "EF",
+      "Creatinine",
+      "Urea nitrogen",
+      "Anion gap",
+      "Blood calcium"
+    ]
+  },
+  "feature_order": [
+    "age",
+    "EF",
+    "Creatinine",
+    "Urea nitrogen",
+    "Anion gap",
+    "Blood calcium"
+  ],
+  "medians_fit_on_train": {
+    "age": 77.0,
+    "EF": 55.0,
+    "Creatinine": 1.291287879,
+    "Urea nitrogen": 30.66666667,
+    "Anion gap": 13.66666667,
+    "Blood calcium": 8.5
+  },
+  "mins_fit_on_train": {
+    "age": 19.0,
+    "EF": 15.0,
+    "Creatinine": 0.266666667,
+    "Urea nitrogen": 5.357142857,
+    "Anion gap": 6.888888889,
+    "Blood calcium": 6.7
+  },
+  "maxs_fit_on_train": {
+    "age": 99.0,
+    "EF": 75.0,
+    "Creatinine": 15.52727273,
+    "Urea nitrogen": 161.75,
+    "Anion gap": 25.5,
+    "Blood calcium": 10.95
+  }
+}

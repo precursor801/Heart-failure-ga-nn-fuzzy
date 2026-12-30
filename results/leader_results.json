@@ -1,0 +1,233 @@
+{
+  "split": {
+    "train_rows": 940,
+    "test_rows": 236,
+    "train_deaths": 127,
+    "test_deaths": 32,
+    "train_death_rate": 0.135106,
+    "test_death_rate": 0.135593,
+    "overall_death_rate": 0.135204,
+    "missing_train": {},
+    "missing_test": {
+      "Blood calcium": 1
+    },
+    "seeds": [
+      42,
+      123,
+      456,
+      789,
+      2024
+    ],
+    "features": [
+      "age",
+      "EF",
+      "Creatinine",
+      "Urea nitrogen",
+      "Anion gap",
+      "Blood calcium"
+    ]
+  },
+  "logistic_baselines": {
+    "logistic_default": {
+      "accuracy": 0.8686440677966102,
+      "death_recall": 0.03125,
+      "precision": 1.0,
+      "f1": 0.06060606060606061,
+      "balanced_accuracy": 0.515625,
+      "predicted_deaths": 1,
+      "confusion_matrix": {
+        "tn": 204,
+        "fp": 0,
+        "fn": 31,
+        "tp": 1
+      },
+      "roc_auc": 0.7521446078431372,
+      "pr_auc": 0.39554224272818256,
+      "class_weight": null,
+      "intercept": -2.406765988284552,
+      "coefficients": {
+        "age": 0.5131256662208921,
+        "EF": 0.0809759942326791,
+        "Creatinine": -1.5276787849062177,
+        "Urea nitrogen": 1.9780888259593084,
+        "Anion gap": 2.7177751599329496,
+        "Blood calcium": -3.0099074326891104
+      }
+    },
+    "logistic_balanced": {
+      "accuracy": 0.7245762711864406,
+      "death_recall": 0.5625,
+      "precision": 0.2608695652173913,
+      "f1": 0.3564356435643564,
+      "balanced_accuracy": 0.65625,
+      "predicted_deaths": 69,
+      "confusion_matrix": {
+        "tn": 153,
+        "fp": 51,
+        "fn": 14,
+        "tp": 18
+      },
+      "roc_auc": 0.7386642156862745,
+      "pr_auc": 0.3952149523965324,
+      "class_weight": "balanced",
+      "intercept": -0.6570423082791881,
+      "coefficients": {
+        "age": 0.4426523343381113,
+        "EF": 0.34940825731896064,
+        "Creatinine": -2.6010846414890456,
+        "Urea nitrogen": 2.5721080843548405,
+        "Anion gap": 2.823033588779075,
+        "Blood calcium": -3.3753333302647635
+      }
+    }
+  },
+  "random_weight_nn": {
+    "per_seed": [
+      {
+        "accuracy": 0.3474576271186441,
+        "death_recall": 0.53125,
+        "precision": 0.10897435897435898,
+        "f1": 0.18085106382978725,
+        "balanced_accuracy": 0.42493872549019607,
+        "predicted_deaths": 156,
+        "confusion_matrix": {
+          "tn": 65,
+          "fp": 139,
+          "fn": 15,
+          "tp": 17
+        },
+        "roc_auc": 0.4074754901960784,
+        "pr_auc": 0.11691669952257924,
+        "seed": 42,
+        "risk_min": 0.0916638572176541,
+        "risk_mean": 0.572994361317125,
+        "risk_max": 0.9250855497086949,
+        "risk_std": 0.20496189640215484,
+        "risk_not_saturated": 236,
+        "n_test": 236
+      },
+      {
+        "accuracy": 0.13559322033898305,
+        "death_recall": 1.0,
+        "precision": 0.13559322033898305,
+        "f1": 0.23880597014925373,
+        "balanced_accuracy": 0.5,
+        "predicted_deaths": 236,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 204,
+          "fn": 0,
+          "tp": 32
+        },
+        "roc_auc": 0.6056985294117647,
+        "pr_auc": 0.23939547000513275,
+        "seed": 123,
+        "risk_min": 0.5551312685343373,
+        "risk_mean": 0.8859861608329863,
+        "risk_max": 0.99913409002847,
+        "risk_std": 0.08219100447146374,
+        "risk_not_saturated": 171,
+        "n_test": 236
+      },
+      {
+        "accuracy": 0.4788135593220339,
+        "death_recall": 0.53125,
+        "precision": 0.136,
+        "f1": 0.21656050955414013,
+        "balanced_accuracy": 0.5009191176470589,
+        "predicted_deaths": 125,
+        "confusion_matrix": {
+          "tn": 96,
+          "fp": 108,
+          "fn": 15,
+          "tp": 17
+        },
+        "roc_auc": 0.5073529411764706,
+        "pr_auc": 0.19253893387663498,
+        "seed": 456,
+        "risk_min": 0.06382736692705078,
+        "risk_mean": 0.48885973746160255,
+        "risk_max": 0.8584932500336132,
+        "risk_std": 0.23180606064471443,
+        "risk_not_saturated": 236,
+        "n_test": 236
+      },
+      {
+        "accuracy": 0.5677966101694916,
+        "death_recall": 0.4375,
+        "precision": 0.14285714285714285,
+        "f1": 0.2153846153846154,
+        "balanced_accuracy": 0.5128676470588236,
+        "predicted_deaths": 98,
+        "confusion_matrix": {
+          "tn": 120,
+          "fp": 84,
+          "fn": 18,
+          "tp": 14
+        },
+        "roc_auc": 0.49800857843137253,
+        "pr_auc": 0.15872826064472817,
+        "seed": 789,
+        "risk_min": 0.2733924241649382,
+        "risk_mean": 0.48656043528460463,
+        "risk_max": 0.6756840994007287,
+        "risk_std": 0.07491567481639189,
+        "risk_not_saturated": 236,
+        "n_test": 236
+      },
+      {
+        "accuracy": 0.13559322033898305,
+        "death_recall": 1.0,
+        "precision": 0.13559322033898305,
+        "f1": 0.23880597014925373,
+        "balanced_accuracy": 0.5,
+        "predicted_deaths": 236,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 204,
+          "fn": 0,
+          "tp": 32
+        },
+        "roc_auc": 0.5001531862745098,
+        "pr_auc": 0.14963198105096404,
+        "seed": 2024,
+        "risk_min": 0.7203669383405713,
+        "risk_mean": 0.8281631480257319,
+        "risk_max": 0.9483011905931745,
+        "risk_std": 0.048221446677994245,
+        "risk_not_saturated": 236,
+        "n_test": 236
+      }
+    ],
+    "summary": {
+      "accuracy": {
+        "mean": 0.33305084745762714,
+        "std": 0.17580610091580615
+      },
+      "death_recall": {
+        "mean": 0.7,
+        "std": 0.24732948671761723
+      },
+      "precision": {
+        "mean": 0.13180358850189358,
+        "std": 0.011744677714506362
+      },
+      "f1": {
+        "mean": 0.21808162581341003,
+        "std": 0.021235344602077235
+      },
+      "balanced_accuracy": {
+        "mean": 0.4877450980392156,
+        "std": 0.03177956242232909
+      },
+      "roc_auc": {
+        "mean": 0.5037377450980391,
+        "std": 0.06280312939976705
+      },
+      "pr_auc": {
+        "mean": 0.17144226902000784,
+        "std": 0.04164871952767778
+      }
+    }
+  }
+}
